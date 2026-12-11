@@ -1,3 +1,4 @@
+import { createHash, createHmac } from "node:crypto";
 import { incr, setKey } from "./upstash";
 
 const ADMIN_RATE_LIMIT = Number(process.env.ADMIN_RATE_LIMIT ?? 30);
@@ -10,7 +11,11 @@ export async function checkAdminRateLimit(req: Request) {
   const headerKey = req.headers.get("x-admin-key") ?? req.headers.get("x-consent-admin-key") ?? "";
   if (!headerKey) return null;
 
-  const upstashKey = `rl:admin:${headerKey}`;
+  // Never send authentication credentials to storage or use them as loggable identifiers.
+  const pepper = process.env.RATE_LIMIT_COOKIE_SECRET;
+  const digest = pepper ? createHmac("sha256", pepper) : createHash("sha256");
+  const keyId = digest.update("shenoylabs:admin-rate-limit:v1\0").update(headerKey).digest("hex");
+  const upstashKey = `rl:admin:v1:${keyId}`;
 
   // Try Upstash first (atomic INCR)
   try {
@@ -33,8 +38,8 @@ export async function checkAdminRateLimit(req: Request) {
       }
       return null;
     }
-  } catch (err) {
-    console.error("adminRateLimit upstash error", err);
+  } catch {
+    console.error("adminRateLimit upstash error");
   }
 
   // Fallback in-memory token window
@@ -54,8 +59,8 @@ export async function checkAdminRateLimit(req: Request) {
         { status: 429, headers: { "Content-Type": "application/json", "Retry-After": String(retryAfter) } }
       );
     }
-  } catch (err) {
-    console.error("adminRateLimit memory fallback error", err);
+  } catch {
+    console.error("adminRateLimit memory fallback error");
   }
 
   return null;

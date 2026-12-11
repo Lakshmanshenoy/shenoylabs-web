@@ -31,7 +31,7 @@ async function pushToUpstash(event: unknown) {
 
     // keep list bounded (last 10k)
     try {
-      await ltrim(UPSTASH_KEY, 0, 9999);
+      await ltrim(UPSTASH_KEY, -10_000, -1);
     } catch {}
 
     return true;

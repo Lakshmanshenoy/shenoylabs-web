@@ -8,8 +8,8 @@ async function request(path: string, options: { method?: string; body?: unknown 
   try {
     // Use the URL constructor to build a correct request URL from the base
     url = new URL(path.startsWith("/") ? path : `/${path}`, UPSTASH_URL).toString();
-  } catch (err) {
-    console.error("upstash invalid base URL or path", UPSTASH_URL, path, err);
+  } catch {
+    console.error("upstash invalid request URL");
     return null;
   }
   const headers: Record<string, string> = {
@@ -25,8 +25,8 @@ async function request(path: string, options: { method?: string; body?: unknown 
     });
 
     if (!res.ok) {
-      const txt = await res.text().catch(() => "<no-body>");
-      console.error("upstash request failed:", url, txt);
+      // The URL and error body can contain storage identifiers or user data.
+      console.error("upstash request failed", { status: res.status });
       return null;
     }
 
@@ -34,8 +34,8 @@ async function request(path: string, options: { method?: string; body?: unknown 
     // many Upstash endpoints return { result: ... }
     if (j && typeof j === "object" && "result" in j) return j.result;
     return j;
-  } catch (err) {
-    console.error("upstash request error", err);
+  } catch {
+    console.error("upstash request error");
     return null;
   }
 }
