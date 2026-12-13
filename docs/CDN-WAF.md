@@ -33,7 +33,7 @@ Environment
   GitHub Actions monitor
   ----------------------
 
-  You can enable a scheduled monitor that checks Upstash list lengths and files a GitHub issue when thresholds are exceeded. Add the following repository secrets:
+  The hourly monitor reports cumulative Upstash list lengths. Public GitHub issues are opt-in; see [scheduled maintenance](scheduled-maintenance.md). Add the following repository secrets:
 
   - `KV_REST_API_URL` — your Upstash REST base URL
   - `KV_REST_API_TOKEN` — Upstash REST token with read access to `bad-bots` / `rate-limit-events`
