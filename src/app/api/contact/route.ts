@@ -522,7 +522,6 @@ export async function POST(request: Request) {
     }
 
     const subjectLine = `New contact request: ${subject}`;
-    const safeMessage = message.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -535,13 +534,15 @@ export async function POST(request: Request) {
         to: [toEmail],
         reply_to: email,
         subject: subjectLine,
-        html: [
-          "<h2>New Shenoy Labs contact form submission</h2>",
-          `<p><strong>Name:</strong> ${name}</p>`,
-          `<p><strong>Email:</strong> ${email}</p>`,
-          `<p><strong>Subject:</strong> ${subject}</p>`,
-          `<p><strong>Message:</strong></p><p>${safeMessage.replace(/\n/g, "<br />")}</p>`,
-        ].join(""),
+        text: [
+          "New Shenoy Labs contact form submission",
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `Subject: ${subject}`,
+          "",
+          "Message:",
+          message,
+        ].join("\n"),
       }),
     });
 
