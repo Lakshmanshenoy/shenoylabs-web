@@ -1,8 +1,9 @@
 name: "Scheduled Purge Consent"
 
 on:
-  schedule:
-    - cron: '0 3 * * *' # daily at 03:00 UTC
+  # Schedule intentionally paused. Restore only after approval:
+  # schedule:
+  #   - cron: '0 3 * * *' # daily at 03:00 UTC
   workflow_dispatch:
 
 permissions:
@@ -14,6 +15,7 @@ concurrency:
 
 jobs:
   purge:
+    if: ${{ false }} # Intentionally paused, including manual dispatch.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

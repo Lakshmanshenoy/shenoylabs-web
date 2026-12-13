@@ -1,8 +1,9 @@
 name: Monitor Rate Limits
 
 on:
-  schedule:
-    - cron: '0 * * * *' # every hour
+  # Schedule intentionally paused. Restore only after approval:
+  # schedule:
+  #   - cron: '0 * * * *' # every hour
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,7 @@ concurrency:
 
 jobs:
   monitor:
+    if: ${{ false }} # Intentionally paused, including manual dispatch.
     name: Monitor Upstash lists
     runs-on: ubuntu-latest
     timeout-minutes: 5
