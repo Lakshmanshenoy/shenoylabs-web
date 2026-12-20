@@ -63,3 +63,6 @@ vercel_runtime_logs*.txt
 
 # Calibration Data
 /data
+
+# Generated article social-preview cards
+/public/article-share/
