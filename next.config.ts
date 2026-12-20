@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -61,4 +63,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function configForPhase(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_DEVELOPMENT_SERVER) {
+    execFileSync(process.execPath, ["scripts/build-article-share-images.mjs"], { stdio: "inherit" });
+  }
+  return nextConfig;
+}

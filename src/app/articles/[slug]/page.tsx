@@ -150,16 +150,9 @@ export async function generateMetadata({
     const createdDate = fm.createdDate ?? fm.date;
     const lastUpdated = fm.lastUpdated ?? createdDate;
 
-    // Always use the dynamic OG route — never the static hero SVG
-    const ogParams = new URLSearchParams({
-      title: fm.title,
-      type: "article",
-      ...(fm.primaryCategory || fm.category
-        ? { category: fm.primaryCategory ?? fm.category }
-        : {}),
-      ...(fm.excerpt ? { description: fm.excerpt } : {}),
-    });
-    const ogImageUrl = `/api/og?${ogParams.toString()}`;
+    // Build a crawler-readable JPEG from the article cover (or the site fallback).
+    const ogImageUrl = `/article-share/${encodeURIComponent(slug)}.jpg`;
+    const ogImageAlt = fm.coverAlt ?? fm.title;
 
     return {
       title: `${fm.title} — ShenoyLabs`,
@@ -182,7 +175,8 @@ export async function generateMetadata({
             url: ogImageUrl,
             width: 1200,
             height: 630,
-            alt: fm.title,
+            type: "image/jpeg",
+            alt: ogImageAlt,
           },
         ],
       },
@@ -190,7 +184,7 @@ export async function generateMetadata({
         card: "summary_large_image",
         title: fm.title,
         description: fm.excerpt,
-        images: [ogImageUrl],
+        images: [{ url: ogImageUrl, alt: ogImageAlt }],
         creator: "@shenoylakshman",
         site: "@shenoylakshman",
       },
